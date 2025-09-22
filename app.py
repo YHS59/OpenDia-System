@@ -305,7 +305,7 @@ def logout():
     flash("🚪 You have been logged out.", "info")
     return redirect(url_for("login"))
 
-OPENROUTER_API_KEY = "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"  # Replace with your OpenRouter key
+OPENROUTER_API_KEY = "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"  # Replace with your OpenRouter key
 
 @app.route('/chatgpt', methods=['POST'])
 def chatgpt():
@@ -321,7 +321,7 @@ def chatgpt():
         "Content-Type": "application/json"
     }
     payload = {
-        "model": "mistralai/mistral-7b-instruct",
+        "model": "x-ai/grok-4-fast:free",
         "messages": chat_history
     }
     response = requests.post(
@@ -329,7 +329,15 @@ def chatgpt():
         headers=headers,
         json=payload
     )
-    reply = response.json()["choices"][0]["message"]["content"]
+
+    data = response.json()
+    if "choices" in data and len(data["choices"]) > 0:
+        reply = data["choices"][0]["message"]["content"]
+    else:
+        reply = "Sorry, AI service is not available right now."
+        print("AI API response:", data)  # debug info
+
+    #reply = response.json()["choices"][0]["message"]["content"]
     chat_history.append({"role": "assistant", "content": reply})
 
     # Limit history to last 20 messages
